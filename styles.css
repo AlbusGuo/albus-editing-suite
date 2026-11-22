@@ -166,31 +166,16 @@ body.editing-suite-focus-indicator-enabled:not(
 	height: calc(100% - 6px);
 }
 
-.editing-suite-focus-indicator-gutter {
-	position: absolute;
-	inset-block: 0;
-	inset-inline-end: calc(100% + 0.25em);
-	inline-size: 2.4em;
-	min-inline-size: 2.4em;
-	overflow: visible;
+.editing-suite-focus-indicator-layer {
 	pointer-events: none;
 }
 
-body.editing-suite-focus-indicator-enabled
-	.editing-suite-focus-indicator-gutter
-	.cm-gutterElement {
+.editing-suite-focus-layer-marker {
+	position: absolute;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	min-inline-size: 2.4em;
-	padding-inline: 0.25em;
-}
-
-.editing-suite-focus-gutter-marker {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
 	color: var(--text-faint);
 	font-family: var(--font-interface);
 	font-size: var(--font-ui-small);
@@ -205,15 +190,14 @@ body.editing-suite-focus-indicator-enabled:not(
 	.editing-suite-focus-indicator-suppressed
 )
 	.cm-editor.cm-focused
-	.editing-suite-focus-gutter-marker {
+	.editing-suite-focus-layer-marker {
 	opacity: 1;
 }
 
 body.editing-suite-focus-indicator-enabled:not(
 	.editing-suite-focus-indicator-suppressed
 )
-	.editing-suite-focus-gutter-element.is-active
-	.editing-suite-focus-gutter-marker {
+	.editing-suite-focus-layer-marker.is-active {
 	color: var(--color-accent);
 }
 
