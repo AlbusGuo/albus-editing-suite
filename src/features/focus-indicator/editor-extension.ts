@@ -157,12 +157,10 @@ function getMarkerGeometry(
 		view.scrollDOM.scrollTop * view.scaleY;
 	const contentRect = view.contentDOM.getBoundingClientRect();
 	const width = Math.max(28, view.defaultCharacterWidth * 3.2);
-	const gutters = getVisibleLeadingGutters(view);
 	const left = getMarkerLeft(
 		view,
-		scrollRect,
+		line,
 		contentRect,
-		gutters?.getBoundingClientRect() ?? null,
 		baseLeft,
 		width,
 	);
@@ -174,41 +172,80 @@ function getMarkerGeometry(
 	};
 }
 
-function getVisibleLeadingGutters(view: EditorView): HTMLElement | null {
-	const gutter = view.dom.querySelector<HTMLElement>(
-		'.cm-gutters.cm-gutters-before',
-	);
-	return gutter?.getClientRects().length ? gutter : null;
-}
-
 function getMarkerLeft(
 	view: EditorView,
-	scrollRect: DOMRect,
+	line: Line,
 	contentRect: DOMRect,
-	gutterRect: DOMRect | null,
 	baseLeft: number,
 	width: number,
 ): number {
-	if (view.textDirection === Direction.LTR) {
-		const beforeContent = contentRect.left - width - MARKER_GAP;
-		const hasLeftSlot = !gutterRect ||
-			beforeContent >= gutterRect.right + MARKER_GAP;
-		const viewportLeft = scrollRect.left + 2;
-		const viewportRight = scrollRect.right - width - 2;
-		const viewportPosition = hasLeftSlot
-			? beforeContent
-			: Math.min(contentRect.right + MARKER_GAP, viewportRight);
-		return Math.max(viewportLeft, viewportPosition) - baseLeft;
+	let boundary = contentRect.left;
+	const lineNumberRect = getLineNumberTextRect(view, line);
+	if (lineNumberRect) {
+		boundary = Math.min(boundary, lineNumberRect.left);
 	}
-	const afterContent = contentRect.right + MARKER_GAP;
-	const hasRightSlot = !gutterRect ||
-		afterContent + width <= gutterRect.left - MARKER_GAP;
-	const viewportLeft = scrollRect.left + 2;
-	const viewportRight = scrollRect.right - width - 2;
-	const viewportPosition = hasRightSlot
-		? afterContent
-		: Math.max(contentRect.left - width - MARKER_GAP, viewportLeft);
-	return Math.min(viewportRight, viewportPosition) - baseLeft;
+	const lineElement = getRenderedLineElement(view, line);
+	if (lineElement) {
+		for (const indicator of Array.from(
+			lineElement.querySelectorAll<HTMLElement>(
+				'.collapse-indicator, .cm-fold-indicator, ' +
+					'.heading-collapse-indicator, .list-collapse-indicator',
+			),
+		)) {
+			if (indicator.getClientRects().length > 0) {
+				boundary = Math.min(
+					boundary,
+					indicator.getBoundingClientRect().left,
+				);
+			}
+		}
+	}
+	return boundary - width - MARKER_GAP - baseLeft;
+}
+
+function getLineNumberTextRect(
+	view: EditorView,
+	line: Line,
+): DOMRect | null {
+	const expected = String(line.number);
+	for (const element of Array.from(
+		view.dom.querySelectorAll<HTMLElement>(
+			'.cm-lineNumbers .cm-gutterElement',
+		),
+	)) {
+		if (
+			element.getClientRects().length === 0 ||
+			element.textContent?.trim() !== expected
+		) {
+			continue;
+		}
+		const range = element.ownerDocument.createRange();
+		range.selectNodeContents(element);
+		const rect = range.getBoundingClientRect();
+		if (rect.width > 0 && rect.height > 0) {
+			return rect;
+		}
+	}
+	return null;
+}
+
+function getRenderedLineElement(
+	view: EditorView,
+	line: Line,
+): HTMLElement | null {
+	try {
+		const node = view.domAtPos(line.from).node;
+		const ElementConstructor = view.dom.ownerDocument.defaultView?.Element;
+		if (!ElementConstructor) {
+			return null;
+		}
+		const element = node.instanceOf(ElementConstructor)
+			? node
+			: node.parentElement;
+		return element?.closest<HTMLElement>('.cm-line') ?? null;
+	} catch {
+		return null;
+	}
 }
 
 function hoveredLineChanged(update: ViewUpdate): boolean {

@@ -170,6 +170,12 @@ body.editing-suite-focus-indicator-enabled:not(
 	pointer-events: none;
 }
 
+body.editing-suite-focus-indicator-enabled
+	.markdown-source-view.mod-cm6
+	.cm-gutters {
+	z-index: 140;
+}
+
 .editing-suite-focus-layer-marker {
 	position: absolute;
 	display: flex;
