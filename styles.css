@@ -167,20 +167,13 @@ body.editing-suite-focus-indicator-enabled:not(
 }
 
 .editing-suite-focus-indicator-gutter {
-	flex: 0 0 0;
-	inline-size: 0;
-	min-inline-size: 0;
-	overflow: hidden;
-}
-
-body.editing-suite-focus-indicator-enabled
-	.workspace-leaf-content[data-type='markdown']
-	.markdown-source-view.mod-cm6
-	> .cm-editor
-	.editing-suite-focus-indicator-gutter {
-	flex-basis: 2.4em;
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: calc(100% + 0.25em);
 	inline-size: 2.4em;
 	min-inline-size: 2.4em;
+	overflow: visible;
+	pointer-events: none;
 }
 
 body.editing-suite-focus-indicator-enabled

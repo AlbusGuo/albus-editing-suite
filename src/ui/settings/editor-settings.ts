@@ -17,10 +17,7 @@ export function renderEditorSettings(
 		let sliderControl: SliderComponent | null = null;
 		setting
 			.setName('正文宽度')
-			.setDesc(
-				'设置正文最大宽度, 按 Alt+= 或 Alt+- 调整, ' +
-				'按 Alt+0 恢复默认',
-			)
+			.setDesc('设置正文最大宽度, 也可通过命令增加、减少或重置')
 			.addExtraButton((button) => button
 				.setIcon('reset')
 				.setTooltip('恢复 Obsidian 默认宽度')

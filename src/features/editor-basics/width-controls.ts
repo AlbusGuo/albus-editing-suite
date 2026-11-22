@@ -67,7 +67,6 @@ export function registerEditorWidthControls(
 		id: 'increase-editor-width',
 		name: '增加正文宽度',
 		repeatable: true,
-		hotkeys: [{ modifiers: ['Alt'], key: '=' }],
 		checkCallback: (checking) => {
 			if (!isMarkdownActive()) {
 				return false;
@@ -82,7 +81,6 @@ export function registerEditorWidthControls(
 		id: 'decrease-editor-width',
 		name: '减少正文宽度',
 		repeatable: true,
-		hotkeys: [{ modifiers: ['Alt'], key: '-' }],
 		checkCallback: (checking) => {
 			if (!isMarkdownActive()) {
 				return false;
@@ -96,7 +94,6 @@ export function registerEditorWidthControls(
 	plugin.addCommand({
 		id: 'reset-editor-width',
 		name: '重置正文宽度',
-		hotkeys: [{ modifiers: ['Alt'], key: '0' }],
 		checkCallback: (checking) => {
 			if (!isMarkdownActive()) {
 				return false;
