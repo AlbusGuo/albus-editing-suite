@@ -176,20 +176,6 @@ body.editing-suite-focus-indicator-enabled:not(
 body.editing-suite-focus-indicator-enabled:not(
 	.editing-suite-focus-indicator-suppressed
 )
-	.markdown-source-view.mod-cm6
-	.cm-editor.editing-suite-line-numbers-visible
-	.cm-contentContainer
-	.cm-line.HyperMD-list-line:not(
-		.editing-suite-sidenote-cm-editor *
-	):not(.HyperMD-list-line-1)::after {
-	inset-inline-start: calc(
-		-2.6em - var(--editing-suite-line-number-gutter-width, 0px)
-	);
-}
-
-body.editing-suite-focus-indicator-enabled:not(
-	.editing-suite-focus-indicator-suppressed
-)
 	.workspace-leaf-content[data-type='markdown']
 	.markdown-source-view.mod-cm6
 	.cm-editor.cm-focused
@@ -408,20 +394,6 @@ body.editing-suite-focus-indicator-enabled:not(
 body.editing-suite-focus-indicator-enabled:not(
 	.editing-suite-focus-indicator-suppressed
 )
-	.markdown-source-view.mod-cm6
-	.cm-editor.editing-suite-line-numbers-visible
-	.cm-content
-	> .cm-line.HyperMD-header:not(
-		.editing-suite-sidenote-cm-editor *
-	)::after {
-	inset-inline-start: calc(
-		-3.3em - var(--editing-suite-line-number-gutter-width, 0px)
-	);
-}
-
-body.editing-suite-focus-indicator-enabled:not(
-	.editing-suite-focus-indicator-suppressed
-)
 	.workspace-leaf-content[data-type='markdown']
 	.markdown-source-view.mod-cm6
 	.cm-editor.cm-focused
@@ -507,6 +479,74 @@ body.editing-suite-focus-indicator-enabled:not(
 	.cm-content
 	> .cm-line.HyperMD-header.HyperMD-header-6 {
 	--editing-suite-focus-heading-label: 'H6';
+}
+
+.editing-suite-focus-indicator-gutter {
+	flex: 0 0 0;
+	inline-size: 0;
+	min-inline-size: 0;
+	overflow: hidden;
+}
+
+body.editing-suite-focus-indicator-enabled
+	.workspace-leaf-content[data-type='markdown']
+	.markdown-source-view.mod-cm6
+	> .cm-editor
+	.editing-suite-focus-indicator-gutter {
+	flex-basis: 2.4em;
+	inline-size: 2.4em;
+	min-inline-size: 2.4em;
+}
+
+body.editing-suite-focus-indicator-enabled
+	.editing-suite-focus-indicator-gutter
+	.cm-gutterElement {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: 2.4em;
+	padding-inline: 0.25em;
+}
+
+.editing-suite-focus-gutter-marker {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-faint);
+	font-family: var(--font-interface);
+	font-size: var(--font-ui-small);
+	font-style: normal;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+	opacity: 0;
+}
+
+body.editing-suite-focus-indicator-enabled:not(
+	.editing-suite-focus-indicator-suppressed
+)
+	.cm-editor.cm-focused
+	.editing-suite-focus-gutter-marker {
+	opacity: 1;
+}
+
+body.editing-suite-focus-indicator-enabled:not(
+	.editing-suite-focus-indicator-suppressed
+)
+	.editing-suite-focus-gutter-element.is-active
+	.editing-suite-focus-gutter-marker {
+	color: var(--color-accent);
+}
+
+body.editing-suite-focus-indicator-enabled
+	.markdown-source-view.mod-cm6
+	.cm-line.HyperMD-list-line::after,
+body.editing-suite-focus-indicator-enabled
+	.markdown-source-view.mod-cm6
+	.cm-line.HyperMD-header::after {
+	display: none;
+	content: none;
 }
 
 .markdown-source-view.mod-cm6.is-live-preview

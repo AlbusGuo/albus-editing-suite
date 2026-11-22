@@ -18,7 +18,7 @@ export function renderEditorSettings(
 		setting
 			.setName('正文宽度')
 			.setDesc(
-				'设置正文最大宽度, 按住 Alt 并滚动可快速调整, ' +
+				'设置正文最大宽度, 按 Alt++ 或 Alt+- 调整, ' +
 				'按 Alt+0 恢复默认',
 			)
 			.addExtraButton((button) => button

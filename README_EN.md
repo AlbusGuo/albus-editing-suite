@@ -11,7 +11,7 @@ Editing Suite is an Obsidian plugin that improves the writing experience while k
 ### Editor basics
 
 - Adjust the document width with a slider
-- Hold `Alt` and use the mouse wheel to adjust the width quickly
+- Use `Alt++` and `Alt+-` to adjust the document width quickly
 - Press `Alt+0` to restore Obsidian's default document width
 - Collapse heading hash markers in Live Preview and reveal them at the heading start
 - Fold trailing or directly attached `^id` block IDs until their owning block is selected
