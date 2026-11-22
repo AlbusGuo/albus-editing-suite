@@ -176,6 +176,20 @@ body.editing-suite-focus-indicator-enabled:not(
 body.editing-suite-focus-indicator-enabled:not(
 	.editing-suite-focus-indicator-suppressed
 )
+	.markdown-source-view.mod-cm6
+	.cm-editor.editing-suite-line-numbers-visible
+	.cm-contentContainer
+	.cm-line.HyperMD-list-line:not(
+		.editing-suite-sidenote-cm-editor *
+	):not(.HyperMD-list-line-1)::after {
+	inset-inline-start: calc(
+		-2.6em - var(--editing-suite-line-number-gutter-width, 0px)
+	);
+}
+
+body.editing-suite-focus-indicator-enabled:not(
+	.editing-suite-focus-indicator-suppressed
+)
 	.workspace-leaf-content[data-type='markdown']
 	.markdown-source-view.mod-cm6
 	.cm-editor.cm-focused
@@ -389,6 +403,20 @@ body.editing-suite-focus-indicator-enabled:not(
 	content: var(--editing-suite-focus-heading-label, '');
 	opacity: 0;
 	pointer-events: none;
+}
+
+body.editing-suite-focus-indicator-enabled:not(
+	.editing-suite-focus-indicator-suppressed
+)
+	.markdown-source-view.mod-cm6
+	.cm-editor.editing-suite-line-numbers-visible
+	.cm-content
+	> .cm-line.HyperMD-header:not(
+		.editing-suite-sidenote-cm-editor *
+	)::after {
+	inset-inline-start: calc(
+		-3.3em - var(--editing-suite-line-number-gutter-width, 0px)
+	);
 }
 
 body.editing-suite-focus-indicator-enabled:not(
@@ -1151,12 +1179,6 @@ body.editing-suite-seamless-typography-enabled
 }
 
 body.editing-suite-seamless-typography-enabled
-	.markdown-source-view.mod-cm6
-	.list-bullet::after {
-	transform: translateX(-5.5px);
-}
-
-body.editing-suite-seamless-typography-enabled
 	.markdown-preview-view
 	.callout:not(.callout-content .callout) {
 	margin-block: var(--editing-suite-flow-spacing, 1.5em);
@@ -1320,10 +1342,7 @@ body.editing-suite-custom-lists-enabled
 
 body.editing-suite-custom-lists-enabled
 	.markdown-source-view.mod-cm6.is-live-preview
-	.editing-suite-custom-list-editor-marker,
-body.editing-suite-seamless-typography-enabled
-	.markdown-source-view.mod-cm6.is-live-preview
-	.editing-suite-ordered-list-editor-marker {
+	.editing-suite-custom-list-editor-marker {
 	display: inline-block;
 	box-sizing: border-box;
 	inline-size: 3ch;
@@ -1349,6 +1368,15 @@ body.editing-suite-proof-end-enabled .editing-suite-proof-end {
 	color: var(--text-normal);
 	font-style: normal;
 	font-weight: var(--font-bold);
+}
+
+body.editing-suite-proof-end-enabled
+	.editing-suite-proof-end.editing-suite-proof-end-standalone {
+	display: block;
+	float: none;
+	margin-inline-start: 0;
+	min-block-size: 1lh;
+	text-align: end;
 }
 
 body.editing-suite-proof-end-enabled

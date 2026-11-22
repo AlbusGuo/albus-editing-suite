@@ -17,7 +17,10 @@ export function renderEditorSettings(
 		let sliderControl: SliderComponent | null = null;
 		setting
 			.setName('正文宽度')
-			.setDesc('设置正文最大宽度, 按住 alt 并滚动可快速调整')
+			.setDesc(
+				'设置正文最大宽度, 按住 Alt 并滚动可快速调整, ' +
+				'按 Alt+0 恢复默认',
+			)
 			.addExtraButton((button) => button
 				.setIcon('reset')
 				.setTooltip('恢复 Obsidian 默认宽度')
@@ -83,7 +86,10 @@ export function renderEditorSettings(
 	group.addSetting((setting) => {
 		setting
 			.setName('编辑与阅读模式对齐 (实验性)')
-			.setDesc('统一实时预览与阅读模式的段落、标题和引用布局')
+			.setDesc(
+				'统一实时预览与阅读模式的段落、标题和引用布局, ' +
+				'普通列表保留 Obsidian 原生交互',
+			)
 			.addToggle((toggle) => toggle
 				.setValue(plugin.settings.seamlessTypography)
 				.onChange((value) => {

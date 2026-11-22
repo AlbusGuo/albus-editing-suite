@@ -55,11 +55,19 @@ export function clearProofEndSymbols(root: ParentNode): void {
 function wrapSymbols(text: Text): void {
 	const value = text.data;
 	const fragment = text.ownerDocument.createDocumentFragment();
+	const block = text.parentElement?.closest(
+		'p, li, h1, h2, h3, h4, h5, h6',
+	);
+	const standalone = block?.textContent?.trim() === PROOF_END_SYMBOL;
 	let start = 0;
 	for (const index of findProofEndOffsets(value)) {
 		fragment.append(value.slice(start, index));
 		const marker = text.ownerDocument.createElement('span');
 		marker.className = PROOF_END_CLASS;
+		marker.classList.toggle(
+			'editing-suite-proof-end-standalone',
+			standalone,
+		);
 		marker.textContent = PROOF_END_SYMBOL;
 		fragment.appendChild(marker);
 		start = index + 1;

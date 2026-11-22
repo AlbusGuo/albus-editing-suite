@@ -13,10 +13,19 @@ import {
 	isInsideCode,
 	isSourceMode,
 } from '../../utils/editor-context';
-import { findProofEndOffsets } from './syntax';
+import {
+	findProofEndOffsets,
+	PROOF_END_SYMBOL,
+} from './syntax';
 
 const PROOF_END_DECORATION = Decoration.mark({
 	class: 'editing-suite-proof-end',
+});
+const STANDALONE_PROOF_END_DECORATION = Decoration.mark({
+	class: [
+		'editing-suite-proof-end',
+		'editing-suite-proof-end-standalone',
+	].join(' '),
 });
 
 export function createProofEndEditorExtension(
@@ -61,6 +70,7 @@ function buildDecorations(
 		if (activeLines.has(line.number)) {
 			continue;
 		}
+		const standalone = line.text.trim() === PROOF_END_SYMBOL;
 		for (const index of findProofEndOffsets(line.text)) {
 			const position = line.from + index;
 			if (
@@ -70,7 +80,10 @@ function buildDecorations(
 				continue;
 			}
 			decorations.push(
-				PROOF_END_DECORATION.range(position, position + 1),
+				(standalone
+					? STANDALONE_PROOF_END_DECORATION
+					: PROOF_END_DECORATION
+				).range(position, position + 1),
 			);
 		}
 	}

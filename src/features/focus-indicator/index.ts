@@ -1,6 +1,7 @@
 import type { Plugin } from 'obsidian';
 import { getAppDocuments } from '../../utils/app-documents';
 import type { FeatureController } from '../controller';
+import { createFocusIndicatorLayoutExtension } from './editor-extension';
 
 const ENABLED_BODY_CLASS = 'editing-suite-focus-indicator-enabled';
 const SUPPRESSED_BODY_CLASS = 'editing-suite-focus-indicator-suppressed';
@@ -12,6 +13,9 @@ export function registerFocusIndicator(
 	plugin: Plugin,
 	isEnabled: () => boolean,
 ): FeatureController {
+	plugin.registerEditorExtension(
+		createFocusIndicatorLayoutExtension(),
+	);
 	const registeredDocuments = new WeakSet<Document>();
 	const isSidenoteTarget = (
 		document: Document,

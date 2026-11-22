@@ -11,24 +11,16 @@ import {
 	type ViewUpdate,
 } from '@codemirror/view';
 import type { Plugin } from 'obsidian';
-import {
-	EDITOR_WIDTH_STEP,
-	OBSIDIAN_DEFAULT_EDITOR_WIDTH,
-	normalizeEditorWidth,
-} from '../../settings';
 import { getAppDocuments } from '../../utils/app-documents';
 import type { FeatureController } from '../controller';
 import { createBlockIdCollapseExtension } from './block-id-collapse';
 import { createHeadingMarkerCollapseExtension } from './heading-marker-collapse';
 import { markStandaloneImages } from './image-alignment';
-import { createOrderedListAlignmentExtension } from './ordered-list-alignment';
+import { registerEditorWidthControls } from './width-controls';
 
-const FILE_LINE_WIDTH_PROPERTY = '--file-line-width';
 const SEAMLESS_BODY_CLASS = 'editing-suite-seamless-typography-enabled';
 const FLOW_SPACING_PROPERTY = '--editing-suite-flow-spacing';
 const QUOTE_PADDING_PROPERTY = '--editing-suite-reading-quote-padding';
-const WHEEL_THRESHOLD = 80;
-const WHEEL_RESET_DELAY = 250;
 const HEADING_PATTERN = /^ {0,3}#{1,6}(?:\s|$)/u;
 const FRONTMATTER_BOUNDARY = '---';
 const FRONTMATTER_END_BOUNDARIES = new Set(['---', '...']);
@@ -52,116 +44,74 @@ export function registerEditorBasics(
 	getWidth: () => number | null,
 	getSeamlessTypography: () => boolean,
 	onWidthChange: (width: number) => void,
-	getCustomListsEnabled: () => boolean,
+	onWidthReset: () => void,
 	getCollapseHeadingMarkers: () => boolean,
 	getCollapseBlockIds: () => boolean,
 ): FeatureController {
-	const registeredDocuments = new WeakSet<Document>();
-	let wheelDelta = 0;
-	let lastWheelTime = 0;
-
-	const applyWidth = (): void => {
-		for (const document of getAppDocuments(plugin.app)) {
-			const configuredWidth = getWidth();
-			if (configuredWidth === null) {
-				document.body.style.removeProperty(FILE_LINE_WIDTH_PROPERTY);
-				continue;
-			}
-			const width = normalizeEditorWidth(configuredWidth);
-			document.body.style.setProperty(
-				FILE_LINE_WIDTH_PROPERTY,
-				`${width}px`,
-			);
+	const widthController = registerEditorWidthControls(
+		plugin,
+		getWidth,
+		onWidthChange,
+		onWidthReset,
+	);
+	const pendingTypographyFrames = new Map<Document, number>();
+	const measureAndApplyTypography = (document: Document): void => {
+		if (!getSeamlessTypography()) {
+			return;
 		}
+		cacheReadingHeadingMetrics(document);
+		const metrics = measureTypography(document);
+		document.body.style.setProperty(
+			FLOW_SPACING_PROPERTY,
+			`${metrics.lineHeight}px`,
+		);
+		document.body.style.setProperty(
+			QUOTE_PADDING_PROPERTY,
+			`${metrics.readingQuotePadding}px`,
+		);
+	};
+	const cancelTypographyMeasurement = (document: Document): void => {
+		const frame = pendingTypographyFrames.get(document);
+		if (frame === undefined) {
+			return;
+		}
+		document.defaultView?.cancelAnimationFrame(frame);
+		pendingTypographyFrames.delete(document);
+	};
+	const scheduleTypographyMeasurement = (document: Document): void => {
+		cancelTypographyMeasurement(document);
+		const window = document.defaultView;
+		if (!window) {
+			measureAndApplyTypography(document);
+			return;
+		}
+		const firstFrame = window.requestAnimationFrame(() => {
+			const settledFrame = window.requestAnimationFrame(() => {
+				pendingTypographyFrames.delete(document);
+				measureAndApplyTypography(document);
+			});
+			pendingTypographyFrames.set(document, settledFrame);
+		});
+		pendingTypographyFrames.set(document, firstFrame);
 	};
 	const applyTypography = (): void => {
 		for (const document of getAppDocuments(plugin.app)) {
 			const enabled = getSeamlessTypography();
 			document.body.classList.toggle(SEAMLESS_BODY_CLASS, enabled);
 			if (!enabled) {
+				cancelTypographyMeasurement(document);
 				document.body.style.removeProperty(FLOW_SPACING_PROPERTY);
 				document.body.style.removeProperty(QUOTE_PADDING_PROPERTY);
 				READING_HEADING_METRICS.delete(document);
 				READING_QUOTE_PADDING.delete(document);
 				continue;
 			}
-			cacheReadingHeadingMetrics(document);
-			const metrics = measureTypography(document);
-			document.body.style.setProperty(
-				FLOW_SPACING_PROPERTY,
-				`${metrics.lineHeight}px`,
-			);
-			document.body.style.setProperty(
-				QUOTE_PADDING_PROPERTY,
-				`${metrics.readingQuotePadding}px`,
-			);
+			scheduleTypographyMeasurement(document);
 		}
-	};
-
-	const registerDocument = (document: Document): void => {
-		if (registeredDocuments.has(document)) {
-			return;
-		}
-		registeredDocuments.add(document);
-		plugin.registerDomEvent(document, 'wheel', (event) => {
-			if (
-				!event.altKey ||
-				event.ctrlKey ||
-				event.metaKey ||
-				event.shiftKey ||
-				event.deltaY === 0
-			) {
-				return;
-			}
-			const target = event.target as Element | null;
-			if (
-				!target?.closest(
-					'.markdown-source-view, .markdown-reading-view',
-				) ||
-				target.closest(
-					'.editing-suite-sidenote-margin, .modal, .setting-item',
-				)
-			) {
-				return;
-			}
-			event.preventDefault();
-			event.stopPropagation();
-			if (event.timeStamp - lastWheelTime > WHEEL_RESET_DELAY) {
-				wheelDelta = 0;
-			}
-			lastWheelTime = event.timeStamp;
-			wheelDelta -= event.deltaY;
-			const steps = Math.trunc(wheelDelta / WHEEL_THRESHOLD);
-			if (steps === 0) {
-				return;
-			}
-			wheelDelta -= steps * WHEEL_THRESHOLD;
-			const currentWidth = getWidth() ?? OBSIDIAN_DEFAULT_EDITOR_WIDTH;
-			const nextWidth = normalizeEditorWidth(
-				currentWidth + steps * EDITOR_WIDTH_STEP,
-			);
-			if (nextWidth !== currentWidth || getWidth() === null) {
-				onWidthChange(nextWidth);
-			}
-		}, { capture: true, passive: false });
-	};
-
-	const refreshDocuments = (): void => {
-		for (const document of getAppDocuments(plugin.app)) {
-			registerDocument(document);
-		}
-		applyWidth();
-		applyTypography();
 	};
 
 	plugin.registerEditorExtension(
 		createTypographyEditorExtension(getSeamlessTypography),
-	);
-	plugin.registerEditorExtension(
-		createOrderedListAlignmentExtension(
-			getSeamlessTypography,
-			getCustomListsEnabled,
-		),
 	);
 	plugin.registerEditorExtension(
 		createHeadingMarkerCollapseExtension(getCollapseHeadingMarkers),
@@ -173,19 +123,24 @@ export function registerEditorBasics(
 		markStandaloneImages(element);
 	});
 	plugin.registerEvent(plugin.app.workspace.on('window-open', () => {
-		refreshDocuments();
+		applyTypography();
 	}));
+	plugin.registerEvent(plugin.app.workspace.on(
+		'window-close',
+		(_workspaceWindow, window) => {
+			cancelTypographyMeasurement(window.document);
+			READING_HEADING_METRICS.delete(window.document);
+			READING_QUOTE_PADDING.delete(window.document);
+		},
+	));
 	plugin.registerEvent(plugin.app.workspace.on('css-change', () => {
 		for (const document of getAppDocuments(plugin.app)) {
 			READING_HEADING_METRICS.delete(document);
 			READING_QUOTE_PADDING.delete(document);
 		}
-		refreshDocuments();
+		applyTypography();
 	}));
 	plugin.registerEvent(plugin.app.workspace.on('file-open', () => {
-		for (const document of getAppDocuments(plugin.app)) {
-			READING_HEADING_METRICS.delete(document);
-		}
 		applyTypography();
 	}));
 	plugin.registerEvent(plugin.app.workspace.on('layout-change', () => {
@@ -195,21 +150,21 @@ export function registerEditorBasics(
 		applyTypography();
 	}));
 	plugin.app.workspace.onLayoutReady(() => {
-		refreshDocuments();
+		applyTypography();
 	});
 	plugin.register(() => {
 		for (const document of getAppDocuments(plugin.app)) {
-			document.body.style.removeProperty(FILE_LINE_WIDTH_PROPERTY);
+			cancelTypographyMeasurement(document);
 			document.body.style.removeProperty(FLOW_SPACING_PROPERTY);
 			document.body.style.removeProperty(QUOTE_PADDING_PROPERTY);
 			document.body.classList.remove(SEAMLESS_BODY_CLASS);
 		}
 	});
-	refreshDocuments();
+	applyTypography();
 
 	return {
 		refresh: () => {
-			applyWidth();
+			widthController.refresh();
 			applyTypography();
 		},
 	};
@@ -221,7 +176,8 @@ interface TypographyMetrics {
 }
 
 function measureTypography(document: Document): TypographyMetrics {
-	const baseElement = document.querySelector<HTMLElement>(
+	const baseElement = findVisibleElement(
+		document,
 		'.markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-header):not(.HyperMD-codeblock), ' +
 			'.markdown-rendered p',
 	);
@@ -244,7 +200,8 @@ function measureTypography(document: Document): TypographyMetrics {
 		baseStyle?.lineHeight,
 		fontSize * normalLineHeight,
 	);
-	const quoteLine = document.querySelector<HTMLElement>(
+	const quoteLine = findVisibleElement(
+		document,
 		'.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-quote',
 	);
 	const quoteStyle = quoteLine
@@ -348,6 +305,12 @@ function createTypographyEditorExtension(
 				}
 			}
 			if (update.geometryChanged) {
+				const readingMetrics = READING_HEADING_METRICS.get(
+					update.view.dom.ownerDocument,
+				);
+				if (readingMetrics) {
+					this.headingLevelMetrics = new Map(readingMetrics);
+				}
 				for (const [position, metric] of getInitialHeadingMetrics(
 					update.view,
 				)) {
@@ -402,22 +365,7 @@ function createTypographyEditorExtension(
 						this.headingMetrics,
 						measurement,
 					);
-					let levelsChanged = false;
-					for (const [level, metric] of measurement.levelMetrics) {
-						const previous = this.headingLevelMetrics.get(level);
-						if (
-							!previous ||
-							previous.blockSize !== metric.blockSize ||
-							previous.correction !== metric.correction
-						) {
-							this.headingLevelMetrics.set(level, metric);
-							levelsChanged = true;
-						}
-					}
-					if (
-						!levelsChanged &&
-						headingMetricsEqual(this.headingMetrics, nextMetrics)
-					) {
+					if (headingMetricsEqual(this.headingMetrics, nextMetrics)) {
 						return;
 					}
 					this.headingMetrics = nextMetrics;
@@ -455,13 +403,11 @@ interface HeadingMetric {
 	correction: number;
 }
 interface HeadingMeasurement {
-	levelMetrics: Map<number, HeadingMetric>;
 	metrics: Map<number, HeadingMetric>;
 	visitedPositions: Set<number>;
 }
 
 function measureHeadingLayout(view: EditorView): HeadingMeasurement {
-	const levelMetrics = new Map<number, HeadingMetric>();
 	const metrics = new Map<number, HeadingMetric>();
 	const visitedPositions = new Set<number>();
 	const window = view.dom.ownerDocument.defaultView;
@@ -479,10 +425,11 @@ function measureHeadingLayout(view: EditorView): HeadingMeasurement {
 				continue;
 			}
 			visitedPositions.add(position);
-			const level = /^ {0,3}(#{1,6})(?:\s|$)/u.exec(
-				view.state.doc.lineAt(position).text,
-			)?.[1]?.length;
-			if (headingContainsMath(view, element)) {
+			if (
+				element.classList.contains('cm-active') ||
+				hasVisibleHeadingFormattingToken(element) ||
+				headingContainsMath(view, element)
+			) {
 				continue;
 			}
 			const style = window?.getComputedStyle(element);
@@ -508,22 +455,20 @@ function measureHeadingLayout(view: EditorView): HeadingMeasurement {
 				if (element.scrollHeight - padding > storedBlockSize * 1.5) {
 					continue;
 				}
-			const metric = {
-				blockSize: storedBlockSize,
-				correction: readNumericValue(
+				const metric = {
+					blockSize: storedBlockSize,
+					correction: readNumericValue(
 						element.style.getPropertyValue(
 							HEADING_CORRECTION_PROPERTY,
 						),
 						0,
-				),
-			};
-			metrics.set(position, metric);
-			if (level) {
-				levelMetrics.set(level, metric);
-				}
+					),
+				};
+				metrics.set(position, metric);
 				continue;
 			}
-			const contentHeight = element.getBoundingClientRect().height - padding;
+			const contentHeight =
+				element.getBoundingClientRect().height - padding;
 			if (contentHeight > lineHeight * 1.5) {
 				continue;
 			}
@@ -534,38 +479,50 @@ function measureHeadingLayout(view: EditorView): HeadingMeasurement {
 				),
 				devicePixelRatio,
 			);
-		const metric = {
-			blockSize: roundLayoutMetric(lineHeight),
-			correction,
-		};
-		metrics.set(position, metric);
-		if (level) {
-			levelMetrics.set(level, metric);
-		}
+			const metric = {
+				blockSize: roundLayoutMetric(lineHeight),
+				correction,
+			};
+			metrics.set(position, metric);
 	}
 	return {
-		levelMetrics,
 		metrics,
 		visitedPositions,
 	};
 }
 
+function hasVisibleHeadingFormattingToken(element: HTMLElement): boolean {
+	return Array.from(
+		element.querySelectorAll<HTMLElement>('.cm-formatting-header'),
+	).some((token) => {
+		if (token.getClientRects().length === 0) {
+			return false;
+		}
+		return token.getBoundingClientRect().width > 0;
+	});
+}
+
 function cacheReadingHeadingMetrics(document: Document): void {
 	const window = document.defaultView;
-	const readingView = document.querySelector<HTMLElement>(
+	const readingView = findVisibleElement(
+		document,
 		'.markdown-reading-view',
 	);
 	if (!window || !readingView) {
 		return;
 	}
 	const devicePixelRatio = window.devicePixelRatio || 1;
-	const cached = new Map<number, HeadingMetric>();
+	const cached = new Map(
+		READING_HEADING_METRICS.get(document) ?? [],
+	);
+	let measured = false;
 	for (const level of HEADING_LEVELS) {
 		const heading = Array.from(
 			readingView.querySelectorAll<HTMLElement>(
 				`h${level}`,
 			),
 		).find((element) =>
+			element.getClientRects().length > 0 &&
 			!element.querySelector('.math, .math-inline, mjx-container'),
 		);
 		if (!heading) {
@@ -588,12 +545,25 @@ function cacheReadingHeadingMetrics(document: Document): void {
 				devicePixelRatio,
 			),
 		});
+		measured = true;
 	}
-	if (cached.size > 0) {
+	if (measured) {
 		READING_HEADING_METRICS.set(document, cached);
-	} else {
-		READING_HEADING_METRICS.delete(document);
 	}
+}
+
+function findVisibleElement(
+	document: Document,
+	selector: string,
+): HTMLElement | null {
+	return Array.from(document.querySelectorAll<HTMLElement>(selector))
+		.find((element) => {
+			if (element.getClientRects().length === 0) {
+				return false;
+			}
+			const rect = element.getBoundingClientRect();
+			return rect.width > 0 && rect.height > 0;
+		}) ?? null;
 }
 
 function getInitialHeadingMetrics(view: EditorView): Map<number, HeadingMetric> {

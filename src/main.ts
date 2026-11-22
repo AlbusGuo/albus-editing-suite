@@ -50,7 +50,7 @@ export default class EditingSuitePlugin extends Plugin {
 				: this.settings.editorWidth,
 			() => this.settings.seamlessTypography,
 			(width) => this.setEditorWidth(width),
-			() => this.settings.features.customLists,
+			() => this.resetEditorWidth(),
 			() => this.settings.collapseHeadingMarkers,
 			() => this.settings.collapseBlockIds,
 		);

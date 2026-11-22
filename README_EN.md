@@ -12,10 +12,11 @@ Editing Suite is an Obsidian plugin that improves the writing experience while k
 
 - Adjust the document width with a slider
 - Hold `Alt` and use the mouse wheel to adjust the width quickly
+- Press `Alt+0` to restore Obsidian's default document width
 - Collapse heading hash markers in Live Preview and reveal them at the heading start
 - Fold trailing or directly attached `^id` block IDs until their owning block is selected
 - Show a focus indicator for the active line, heading level, and nested list level
-- Use `Edit and reading mode alignment (Experimental)` to align common block spacing and positions
+- Use `Edit and reading mode alignment (Experimental)` to align common block spacing and positions while retaining Obsidian's native markers and caret behavior for standard lists
 
 ### Per-note fonts
 
