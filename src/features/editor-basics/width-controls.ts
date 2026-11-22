@@ -67,7 +67,7 @@ export function registerEditorWidthControls(
 		id: 'increase-editor-width',
 		name: '增加正文宽度',
 		repeatable: true,
-		hotkeys: [{ modifiers: ['Alt', 'Shift'], key: '=' }],
+		hotkeys: [{ modifiers: ['Alt'], key: '=' }],
 		checkCallback: (checking) => {
 			if (!isMarkdownActive()) {
 				return false;
