@@ -7,6 +7,7 @@ import {
 	type MarkerSpec,
 } from './parser';
 
+const DIRECTIVE_CLASS = 'editing-suite-list-directive';
 const ITEM_CLASS = 'editing-suite-custom-list-item';
 const LIST_CLASS = 'editing-suite-custom-list';
 const COMPACT_LIST_CLASS = 'editing-suite-compact-custom-list';
@@ -21,27 +22,60 @@ export function renderCustomLists(root: HTMLElement): void {
 	root.querySelectorAll<HTMLOListElement>('ol').forEach((list) => {
 		lists.push(list);
 	});
+	const embed = root.closest('.markdown-embed');
 	for (const list of lists) {
-		const items = list.querySelectorAll<HTMLLIElement>(':scope > li');
-		clearListState(list);
-		if (!hasValidDirective(items)) {
+		if (list.closest('.markdown-embed') !== embed) {
 			continue;
 		}
+		const items = list.querySelectorAll<HTMLLIElement>(':scope > li');
 		applyMarkers(list, items);
 	}
 }
 
-function hasValidDirective(items: NodeListOf<HTMLLIElement>): boolean {
-	return Array.from(items).some((item) => {
-		const directive = getDirective(item);
-		return directive !== null && resolveMarkerSpec(directive.pattern) !== null;
-	});
-}
+function getDirective(item: HTMLLIElement): LeadingDirective | null {
+	const root = getInlineRoot(item);
+	const saved = root.querySelector<HTMLElement>(`.${DIRECTIVE_CLASS}`);
+	if (saved?.closest('li') === item) {
+		return parseLeadingDirective(saved.textContent?.trimStart() ?? '');
+	}
+	const nodes: Text[] = [];
+	let prefix = '';
+	for (const child of Array.from(root.childNodes)) {
+		if (child.nodeType === 1) {
+			const element = child as Element;
+			if (element.matches('.collapse-indicator, .list-bullet')) continue;
+			if (element.matches('ul, ol, .internal-embed, p, br')) break;
+		}
+		if (child.nodeType === 3) nodes.push(child as Text);
+		else {
+			const walker = root.ownerDocument.createTreeWalker(child, NodeFilter.SHOW_TEXT);
+			while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+		}
+		prefix += child.textContent ?? '';
+		const trimmed = prefix.trimStart();
+		if (trimmed && !trimmed.startsWith('{')) return null;
+	}
+	const directive = parseLeadingDirective(prefix.trimStart());
+	const first = nodes.find((node) => node.data.trimStart());
+	if (!directive || !first) return null;
+	if (!resolveMarkerSpec(directive.pattern)) return directive;
 
-function getDirective(
-	item: HTMLLIElement,
-): LeadingDirective | null {
-	return parseLeadingDirective(getInlineRoot(item).textContent ?? '');
+	// Keep the original directive in the DOM for subsequent passes and clones.
+	const range = root.ownerDocument.createRange();
+	range.setStartBefore(first);
+	let remaining = prefix.length - prefix.trimStart().length + directive.raw.length;
+	for (const node of nodes) {
+		if (remaining <= node.length) {
+			range.setEnd(node, remaining);
+			const wrapper = root.ownerDocument.createElement('span');
+			wrapper.className = DIRECTIVE_CLASS;
+			wrapper.appendChild(range.extractContents());
+			range.insertNode(wrapper);
+			return directive;
+		}
+		remaining -= node.length;
+	}
+	return null;
 }
 
 function applyMarkers(
@@ -51,24 +85,23 @@ function applyMarkers(
 	let currentSpec: MarkerSpec | null = null;
 	let currentCompact = false;
 	let hasCompactItems = false;
+	let hasMarkers = false;
 	let currentIndex = 0;
 	let markerColumns = 3;
 	items.forEach((item) => {
 		const directive = getDirective(item);
 		if (directive) {
 			const nextSpec = resolveMarkerSpec(directive.pattern);
-			if (!nextSpec) {
-				currentSpec = null;
-				return;
-			}
 			currentSpec = nextSpec;
 			currentCompact = directive.compact;
 			currentIndex = 0;
-			stripLeadingDirective(item, directive);
 		}
 		if (!currentSpec) {
+			item.classList.remove(ITEM_CLASS);
+			item.removeAttribute(MARKER_ATTRIBUTE);
 			return;
 		}
+		hasMarkers = true;
 		item.classList.add(ITEM_CLASS);
 		hasCompactItems ||= currentCompact;
 		const markerText = formatMarkerText(currentSpec, currentIndex);
@@ -82,70 +115,20 @@ function applyMarkers(
 		);
 		currentIndex += 1;
 	});
-	list.classList.add(LIST_CLASS);
+	list.classList.toggle(LIST_CLASS, hasMarkers);
 	list.classList.toggle(COMPACT_LIST_CLASS, hasCompactItems);
-	list.style.setProperty(MARKER_WIDTH_PROPERTY, `${markerColumns}ch`);
-}
-
-function clearListState(list: HTMLOListElement): void {
-	list.classList.remove(LIST_CLASS, COMPACT_LIST_CLASS);
-	list.style.removeProperty(MARKER_WIDTH_PROPERTY);
-	list.querySelectorAll<HTMLLIElement>(`:scope > li.${ITEM_CLASS}`)
-		.forEach((item) => {
-			item.removeAttribute(MARKER_ATTRIBUTE);
-			item.classList.remove(ITEM_CLASS);
-		});
+	if (hasMarkers) list.style.setProperty(MARKER_WIDTH_PROPERTY, `${markerColumns}ch`);
+	else list.style.removeProperty(MARKER_WIDTH_PROPERTY);
 }
 
 function getInlineRoot(item: HTMLLIElement): HTMLElement {
-	const firstElement = item.firstElementChild;
-	return firstElement?.tagName === 'P'
-		? firstElement as HTMLElement
-		: item;
-}
-
-function stripLeadingDirective(
-	item: HTMLLIElement,
-	directive: LeadingDirective,
-): void {
-	const inlineRoot = getInlineRoot(item);
-	const nodes = Array.from(inlineRoot.childNodes);
-	let inDirective = false;
-	for (const node of nodes) {
-		if (node.nodeType === 3) {
-			const original = node.textContent ?? '';
-			let text = original;
-			if (!inDirective) {
-				const opening = text.search(/\S/u);
-				if (opening === -1) {
-					node.remove();
-					continue;
-				}
-				if (text[opening] !== '{') {
-					return;
-				}
-				inDirective = true;
-				text = text.slice(opening + 1);
-			}
-			const closing = text.indexOf('}');
-			if (closing === -1) {
-				node.remove();
-				continue;
-			}
-			let remainder = text.slice(closing + 1);
-			if (directive.compact && remainder.startsWith('-')) {
-				remainder = remainder.slice(1);
-			}
-			remainder = remainder.replace(/^\s+/u, '');
-			if (remainder) {
-				node.textContent = remainder;
-			} else {
-				node.remove();
-			}
-			return;
-		}
-		if (inDirective) {
-			node.remove();
-		}
+	for (const node of Array.from(item.childNodes)) {
+		if (node.nodeType === 3 && !node.textContent?.trim()) continue;
+		if (node.nodeType !== 1) break;
+		const element = node as HTMLElement;
+		if (element.matches('.collapse-indicator, .list-bullet')) continue;
+		if (element.tagName === 'P') return element;
+		break;
 	}
+	return item;
 }

@@ -23,4 +23,16 @@ export function renderLinkSettings(
 					);
 				}));
 	});
+
+	group.addSetting((setting) => {
+		setting.setName('嵌入样式')
+			.setDesc('无框嵌入隐藏笔记嵌入框的标题和边线, 使内容融入正文')
+			.addDropdown((dropdown) => dropdown
+				.addOption('default', '默认')
+				.addOption('frameless', '无框嵌入')
+				.setValue(plugin.settings.embedStyle)
+				.onChange((value) => {
+					plugin.setEmbedStyle(value === 'frameless' ? value : 'default');
+				}));
+	});
 }

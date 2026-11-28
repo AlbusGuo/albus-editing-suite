@@ -570,11 +570,13 @@ function collectTextBlocks(root: HTMLElement): HTMLElement[] {
 	if (root.matches(selector)) {
 		blocks.unshift(root);
 	}
-	return blocks.filter((block) => {
+	const embed = root.closest('.markdown-embed');
+	const ownedBlocks = blocks.filter((block) => block.closest('.markdown-embed') === embed);
+	return ownedBlocks.filter((block) => {
 		if (block.closest(`.${ANCHOR_CLASS}, pre, code, .math, mjx-container`)) {
 			return false;
 		}
-		return !blocks.some(
+		return !ownedBlocks.some(
 			(other) => other !== block && block.contains(other),
 		);
 	});

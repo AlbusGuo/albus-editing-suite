@@ -63,6 +63,13 @@ export function registerCustomLists(
 			applyEnabledState();
 			plugin.app.workspace.updateOptions();
 			refreshReadingViews();
+			if (isEnabled()) {
+				for (const document of getAppDocuments(plugin.app)) {
+					document.querySelectorAll<HTMLElement>(
+						'.markdown-source-view .markdown-embed-content > .markdown-preview-view',
+					).forEach(renderCustomLists);
+				}
+			}
 		},
 	};
 }

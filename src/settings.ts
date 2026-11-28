@@ -13,6 +13,7 @@ interface FeatureSettings {
 export type SidenotePosition = 'left' | 'right';
 export type ListMarkerColor = 'default' | 'text';
 export type LinkStyle = 'default' | 'red-outline';
+export type EmbedStyle = 'default' | 'frameless';
 export type DividerStyle = 'default' | 'diamond-gradient';
 export type TableStyle = 'default' | 'rounded-grid' | 'three-line';
 export type SettingsTab = 'editor' | 'extensions';
@@ -39,6 +40,7 @@ export interface EditingSuiteSettings {
 	focusIndicator: boolean;
 	features: FeatureSettings;
 	linkStyle: LinkStyle;
+	embedStyle: EmbedStyle;
 	listMarkerColor: ListMarkerColor;
 	mathDisplayMargin: number;
 	mathDisplayMarginUsesDefault: boolean;
@@ -72,6 +74,7 @@ const DEFAULT_SETTINGS: EditingSuiteSettings = {
 		sidenotes: true,
 	},
 	linkStyle: 'default',
+	embedStyle: 'default',
 	listMarkerColor: 'default',
 	mathDisplayMargin: DEFAULT_DISPLAY_MATH_MARGIN,
 	mathDisplayMarginUsesDefault: false,
@@ -160,6 +163,7 @@ export function normalizeSettings(
 		linkStyle: source.linkStyle === 'red-outline'
 			? 'red-outline'
 			: 'default',
+		embedStyle: source.embedStyle === 'frameless' ? 'frameless' : 'default',
 		listMarkerColor: source.listMarkerColor === 'text'
 			? 'text'
 			: 'default',

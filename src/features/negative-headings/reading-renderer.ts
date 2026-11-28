@@ -14,8 +14,11 @@ export function renderNegativeHeadings(
 	if (!isEnabled()) {
 		return;
 	}
+	const embed = root.closest('.markdown-embed');
 	for (const block of collectReadingBlocks(root)) {
-		transformBlock(block, context);
+		if (block.closest('.markdown-embed') === embed) {
+			transformBlock(block, context);
+		}
 	}
 }
 

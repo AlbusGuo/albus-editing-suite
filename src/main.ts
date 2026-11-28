@@ -20,6 +20,7 @@ import {
 	type DividerStyle,
 	type EditingSuiteSettings,
 	type LinkStyle,
+	type EmbedStyle,
 	OBSIDIAN_DEFAULT_EDITOR_WIDTH,
 	OBSIDIAN_DEFAULT_DISPLAY_MATH_MARGIN,
 	type TableStyle,
@@ -70,6 +71,7 @@ export default class EditingSuitePlugin extends Plugin {
 		this.linkStyleController = registerLinkStyles(
 			this,
 			() => this.settings.linkStyle,
+			() => this.settings.embedStyle,
 		);
 		this.dividerStyleController = registerDividerStyles(
 			this,
@@ -219,6 +221,14 @@ export default class EditingSuitePlugin extends Plugin {
 		this.settings.linkStyle = value;
 		this.linkStyleController.refresh();
 		this.scheduleSettingsSave();
+	}
+
+	setEmbedStyle(value: EmbedStyle): void {
+		if (value !== this.settings.embedStyle) {
+			this.settings.embedStyle = value;
+			this.linkStyleController.refresh();
+			this.scheduleSettingsSave();
+		}
 	}
 	setInlineCodeEnabled(value: boolean): void {
 		if (value === this.settings.features.inlineCode) {

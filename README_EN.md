@@ -47,6 +47,7 @@ The property value input can search installed system fonts and preview each sugg
 
 - Keep Obsidian's default link style
 - Optionally use the red outline style
+- Choose the frameless note embed style to hide the embed title and border
 - Apply the selected style in both editing and reading modes
 
 ### Math
