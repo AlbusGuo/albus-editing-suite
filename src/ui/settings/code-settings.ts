@@ -21,7 +21,7 @@ export function renderCodeSettings(
 	group.addSetting((setting) => {
 		setting
 			.setName('代码块优化')
-			.setDesc('启用代码块标题栏、语言信息和实时行号')
+			.setDesc('启用代码块标题栏, 语言信息和实时行号')
 			.addToggle((toggle) => toggle
 				.setValue(plugin.settings.features.codeBlocks)
 				.onChange((value) => {

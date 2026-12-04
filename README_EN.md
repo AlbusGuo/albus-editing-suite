@@ -91,7 +91,7 @@ Only the text color is retained by default. Enable `Keep bold` to preserve the b
 
 ### Colorful highlights
 
-The six highlight commands write Obsidian’s native color highlight syntax.
+The six highlight commands write Obsidian's native color highlight syntax.
 
 ```md
 ==🟡Yellow highlight==

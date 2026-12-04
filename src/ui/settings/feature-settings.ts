@@ -15,7 +15,7 @@ export function renderFeatureSettings(
 	coloredTextGroup.addSetting((setting) => {
 		setting
 			.setName('彩色文本')
-			.setDesc('启用 **圆形 emoji 文本** 彩色文本、色块交互和对应命令')
+			.setDesc('启用 **圆形 emoji 文本** 彩色文本, 色块交互和对应命令')
 			.addToggle((toggle) => toggle
 				.setValue(plugin.settings.features.coloredText)
 				.onChange((value) => {
@@ -46,7 +46,7 @@ export function renderFeatureSettings(
 	highlightGroup.addSetting((setting) => {
 		setting
 			.setName('高亮上色命令')
-			.setDesc('启用六个按颜色高亮的命令，可在命令面板或通过快捷键使用')
+			.setDesc('启用六个按颜色高亮的命令, 可在命令面板或通过快捷键使用')
 			.addToggle((toggle) => toggle
 				.setValue(plugin.settings.features.colorHighlights)
 				.onChange((value) => {
@@ -124,7 +124,7 @@ export function renderFeatureSettings(
 	listGroup.addSetting((setting) => {
 		setting
 			.setName('启用自定义列表')
-			.setDesc('启用 {a)}、{I.}、{第 3 条} 等有序列表标记')
+			.setDesc('启用 {a)}, {I.}, {第 3 条} 等有序列表标记')
 			.addToggle((toggle) => toggle
 				.setValue(plugin.settings.features.customLists)
 				.onChange((value) => {

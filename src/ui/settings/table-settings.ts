@@ -30,8 +30,8 @@ export function renderTableSettings(
 	});
 
 	for (const [key, title, description] of [
-		['tableResize', '拖动列宽', '拖动列边界调整宽度，宽度保存在 Markdown 分隔行中'],
-		['tableMerge', '合并与拆分单元格', '框选后右键合并，点击合并格可直接编辑，右键可拆分'],
+		['tableResize', '拖动列宽', '拖动列边界调整宽度, 宽度保存在 Markdown 分隔行中'],
+		['tableMerge', '合并与拆分单元格', '框选后右键合并, 点击合并格可直接编辑, 右键可拆分'],
 	] as const) {
 		group.addSetting(setting => {
 			setting.setName(title).setDesc(description)
