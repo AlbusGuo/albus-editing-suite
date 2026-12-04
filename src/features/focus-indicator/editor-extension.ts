@@ -17,6 +17,7 @@ import {
 const LIST_PREFIX_PATTERN =
 	/^((?: {0,3}>[ \t]?)*)([ \t]*)(?:[-+*]|\d+[.)])\s+/u;
 const MARKER_GAP = 6;
+const TABLE_SELECTOR = '.cm-table-widget, table, .HyperMD-table-row';
 const setHoveredLine = StateEffect.define<number | null>();
 const hoveredLineField = StateField.define<number | null>({
 	create: () => null,
@@ -110,6 +111,7 @@ export function createFocusIndicatorLayoutExtension(): Extension {
 }
 
 function buildLayerMarkers(view: EditorView): readonly LayerMarker[] {
+	if (view.dom.closest(TABLE_SELECTOR)) return [];
 	const lines = new Map<number, boolean>();
 	const hovered = view.state.field(hoveredLineField);
 	if (hovered !== null) {
@@ -125,6 +127,7 @@ function buildLayerMarkers(view: EditorView): readonly LayerMarker[] {
 		}
 		const line = view.state.doc.lineAt(position);
 		const label = getLineIndicatorLabel(view, line);
+		if (label && getRenderedLineElement(view, line)?.closest(TABLE_SELECTOR)) continue;
 		const geometry = label ? getMarkerGeometry(view, line) : null;
 		if (!label || !geometry) {
 			continue;
@@ -259,7 +262,7 @@ function setHoveredLineFromEvent(
 	target: EventTarget | null,
 ): void {
 	const ElementConstructor = view.dom.ownerDocument.defaultView?.Element;
-	if (!ElementConstructor || !(target instanceof ElementConstructor)) {
+	if (!ElementConstructor || !(target instanceof ElementConstructor) || target.closest(TABLE_SELECTOR)) {
 		setHoveredLinePosition(view, null);
 		return;
 	}

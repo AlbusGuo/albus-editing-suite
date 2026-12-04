@@ -67,6 +67,7 @@ export default class EditingSuitePlugin extends Plugin {
 			() => this.settings.tableFullWidth,
 			() => this.settings.tableCentered,
 			() => this.settings.tableStyle,
+			() => this.settings,
 		);
 		this.linkStyleController = registerLinkStyles(
 			this,
@@ -91,11 +92,6 @@ export default class EditingSuitePlugin extends Plugin {
 			registerCloze(
 				this,
 				() => this.settings.features.cloze,
-			),
-			registerColorHighlights(
-				this,
-				() => this.settings.features.colorHighlights,
-				() => this.settings.colorHighlightWave,
 			),
 			registerColoredText(
 				this,
@@ -130,6 +126,7 @@ export default class EditingSuitePlugin extends Plugin {
 				() => this.settings.features.codeBlocks,
 			),
 		];
+		registerColorHighlights(this, () => this.settings.features.colorHighlights);
 		this.addSettingTab(new EditingSuiteSettingTab(this.app, this));
 		this.register(() => {
 			if (this.settingsSaveTimer !== null) {
@@ -272,6 +269,12 @@ export default class EditingSuitePlugin extends Plugin {
 			return;
 		}
 		this.settings.tableCentered = value;
+		this.tableController.refresh();
+		this.scheduleSettingsSave();
+	}
+
+	setTableInteraction(key: 'tableResize' | 'tableMerge', enabled: boolean): void {
+		this.settings[key] = enabled;
 		this.tableController.refresh();
 		this.scheduleSettingsSave();
 	}

@@ -49,10 +49,7 @@ function clearStoredText(element: HTMLElement): void {
 }
 
 export class ReadingHighlightRenderer {
-	constructor(
-		private readonly app: App,
-		private readonly isEnabled: () => boolean,
-	) {}
+	constructor(private readonly app: App) {}
 
 	apply(rootElement: ParentNode): void {
 		const marks = Array.from(
@@ -65,10 +62,6 @@ export class ReadingHighlightRenderer {
 		marks.forEach((markElement) => {
 			removeColorClasses(markElement);
 			restoreText(markElement);
-			if (!this.isEnabled()) {
-				clearStoredText(markElement);
-				return;
-			}
 			if (markElement.classList.contains(CLOZE_CLASS)) {
 				clearStoredText(markElement);
 				return;

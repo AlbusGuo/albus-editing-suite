@@ -40,8 +40,10 @@ The property value input can search installed system fonts and preview each sugg
 ### Tables
 
 - Control full-width and centered tables independently
-- Choose between the default, rounded grid, and three-line styles
-- Preserve Obsidian's native table editing and drag interactions
+- Choose between the default, minimal, and three-line styles
+- Enable column resizing to drag boundaries in Live Preview. Drag the right edge of a non-full-width table to change its total width.
+- Resizing writes only the separator row. Each dash in the separator represents 8 pixels, scaled proportionally in full-width mode. Formatting the separator in another editor changes the saved widths.
+- Enable cell merging to merge a rectangular selection from the context menu. Click a merged cell to edit it. Tab and Shift+Tab move between visible cells. Inserting or deleting rows and columns inside a merge adjusts its span. Splitting distributes the current lines using the original cell line counts, with extra lines in the last originally populated cell. Resizing and merging are independently disabled by default.
 
 ### Links
 
@@ -89,7 +91,7 @@ Only the text color is retained by default. Enable `Keep bold` to preserve the b
 
 ### Colorful highlights
 
-Colorful highlights extend Obsidian's `==text==` syntax:
+The six highlight commands write Obsidian’s native color highlight syntax.
 
 ```md
 ==🟡Yellow highlight==
@@ -100,8 +102,7 @@ Colorful highlights extend Obsidian's `==text==` syntax:
 ==🔵Blue highlight==
 ```
 
-The color Emoji is hidden in Live Preview and Reading View. On Obsidian 1.14 and later, focusing the range shows Obsidian's interactive color swatch. Ordinary `==highlight==` syntax keeps Obsidian's default style.
-The underline wave can be disabled independently without changing the color background or swatch interaction.
+Toggle the six commands in **Extensions → 高亮上色命令**. The plugin palette applies in both views. Obsidian provides the interactive color swatch in Live Preview.
 
 ### Cloze
 
@@ -212,7 +213,7 @@ The production build generates `main.js`, `manifest.json`, and `styles.css` in `
 
 ## Compatibility and privacy
 
-- Requires Obsidian `1.13.0` or later
+- Requires Obsidian `1.14.0` or later
 - Uses local APIs provided by Obsidian and CodeMirror
 - Contains no telemetry, analytics, advertisements, or remote services
 - Does not send note contents, file names, or settings to external servers

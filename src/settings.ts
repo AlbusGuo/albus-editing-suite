@@ -15,7 +15,7 @@ export type ListMarkerColor = 'default' | 'text';
 export type LinkStyle = 'default' | 'red-outline';
 export type EmbedStyle = 'default' | 'frameless';
 export type DividerStyle = 'default' | 'diamond-gradient';
-export type TableStyle = 'default' | 'rounded-grid' | 'three-line';
+export type TableStyle = 'default' | 'minimal' | 'three-line';
 export type SettingsTab = 'editor' | 'extensions';
 
 export const EDITOR_WIDTH_MIN = 400;
@@ -32,7 +32,6 @@ export const OBSIDIAN_DEFAULT_DISPLAY_MATH_MARGIN = 1;
 export interface EditingSuiteSettings {
 	collapseBlockIds: boolean;
 	collapseHeadingMarkers: boolean;
-	colorHighlightWave: boolean;
 	coloredTextBold: boolean;
 	dividerStyle: DividerStyle;
 	editorWidth: number;
@@ -50,13 +49,14 @@ export interface EditingSuiteSettings {
 	sidenotePosition: SidenotePosition;
 	tableCentered: boolean;
 	tableFullWidth: boolean;
+	tableResize: boolean;
+	tableMerge: boolean;
 	tableStyle: TableStyle;
 }
 
 const DEFAULT_SETTINGS: EditingSuiteSettings = {
 	collapseBlockIds: false,
 	collapseHeadingMarkers: false,
-	colorHighlightWave: true,
 	coloredTextBold: false,
 	dividerStyle: 'default',
 	editorWidth: DEFAULT_EDITOR_WIDTH,
@@ -84,6 +84,8 @@ const DEFAULT_SETTINGS: EditingSuiteSettings = {
 	sidenotePosition: 'left',
 	tableCentered: true,
 	tableFullWidth: true,
+	tableResize: false,
+	tableMerge: false,
 	tableStyle: 'default',
 };
 
@@ -101,10 +103,6 @@ export function normalizeSettings(
 		collapseHeadingMarkers: readBoolean(
 			source.collapseHeadingMarkers,
 			DEFAULT_SETTINGS.collapseHeadingMarkers,
-		),
-		colorHighlightWave: readBoolean(
-			source.colorHighlightWave,
-			DEFAULT_SETTINGS.colorHighlightWave,
 		),
 		coloredTextBold: readBoolean(
 			source.coloredTextBold,
@@ -194,10 +192,10 @@ export function normalizeSettings(
 			source.tableFullWidth,
 			DEFAULT_SETTINGS.tableFullWidth,
 		),
-		tableStyle: source.tableStyle === 'rounded-grid' ||
-			source.tableStyle === 'three-line'
-			? source.tableStyle
-			: 'default',
+		tableResize: readBoolean(source.tableResize, DEFAULT_SETTINGS.tableResize),
+		tableMerge: readBoolean(source.tableMerge, DEFAULT_SETTINGS.tableMerge),
+		tableStyle: source.tableStyle === 'three-line' ? 'three-line' :
+			source.tableStyle === 'rounded-grid' || source.tableStyle === 'minimal' ? 'minimal' : 'default',
 	};
 }
 
